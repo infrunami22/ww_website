@@ -1,6 +1,100 @@
 {
   "entries": [
     {
+      "weekId": "73",
+      "season": "2026",
+      "revealAt": "2026-12-09T12:00:00+02:00",
+      "timezone": "Europe/Budapest",
+      "contestantA": "Eszu",
+      "contestantB": "Canvas",
+      "nomineeA": {
+        "womanName": "AOC",
+        "shortDescription": "Politics do not interest me until its her",
+        "longerDescription": "Happy WW!! This week I am nominating a woman who made politics interesting to me. Her name is Alexandria Ocasio-Cortez a.k.a AOC. She was part of New York's 14 congress election in 2018 and won by a mile. She did a lot of debating and she is known for being really good at it. Most of the time I was lowkey imagining she was telling me all my wrongdoings :P. Reason why she is my nominee this week, is that she just announced that she will be running for senate in 2028! Super excited for her and I hope she will win. Not only hot, but very capable and I love her smile. Hype: 8/10 ",
+        "imageUrls": [
+          "https://i.imgur.com/dBv59Oq.png",
+          "https://i.imgur.com/qFaXN5s.png",
+          "https://i.imgur.com/PhkRJ5h.png"
+        ],
+        "tags": [
+          "politician",
+          "latina"
+        ],
+        "sourceNote": "",
+        "manuallyEntered": true,
+        "comments": [
+          {
+            "name": "Canvas",
+            "text": "Oh so this is how it starts",
+            "createdAt": "2026-12-09T11:02:03.764Z"
+          },
+          {
+            "name": "Canvas",
+            "text": "Getting into politics",
+            "createdAt": "2026-12-09T11:02:13.251Z"
+          },
+          {
+            "name": "Canvas",
+            "text": "Understandable!",
+            "createdAt": "2026-12-09T11:02:24.028Z"
+          },
+          {
+            "name": "Eszu",
+            "text": "Yeah I mean this is where it stops for me lol Love to listen to her but I am done with the topic at that",
+            "createdAt": "2026-12-09T12:58:06.487Z"
+          },
+          {
+            "name": "Canvas",
+            "text": "We'll see if it develops further 😝",
+            "createdAt": "2026-12-09T13:57:55.883Z"
+          },
+          {
+            "name": "Eszu",
+            "text": "I mean in 10 years it didn’t develop anywhere but who knows 😅",
+            "createdAt": "2026-12-09T18:39:43.115Z"
+          }
+        ]
+      },
+      "nomineeB": {
+        "womanName": "Alanah Pearce",
+        "shortDescription": "Soaking in gaming",
+        "longerDescription": "Happy Woman Crush Wednesday! Her nickname is \"charalanahzard\", and she's done so much it's impressive. She was born in Australia (moved to the US as an adult), started working in a call center, but she was a big gamer, so she quickly switched to gaming journalism (most notably at the BBC and IGN at some stage). Later she worked on games as a writer, did some voice acting (including Dispatch and Cyberpunk), \"traditional\" acting (Ironlung was the only one I recognized), but recently she switched her focus to streaming. The way I found out about her is through an IG post where she messaged the mums of children sending her inappropriate dms, which was really funny and satisfying. And actually she's been in the backlog for over a year now, and by now her IG is deleted for some reason, so sourcing pictures was difficult.",
+        "imageUrls": [
+          "https://i.imgur.com/pqt8LqJ.png",
+          "https://i.imgur.com/AzbxFeF.png",
+          "https://i.imgur.com/Itdn1DE.png"
+        ],
+        "tags": [
+          "Australian",
+          "gaming"
+        ],
+        "sourceNote": "",
+        "manuallyEntered": true,
+        "comments": [
+          {
+            "name": "Canvas",
+            "text": "P.S. booooobs",
+            "createdAt": "2026-12-09T11:03:21.270Z"
+          },
+          {
+            "name": "Eszu",
+            "text": "Hmm I love her hair color cause she reminds me of Black Cat 🤪",
+            "createdAt": "2026-12-09T12:59:38.757Z"
+          },
+          {
+            "name": "Eszu",
+            "text": "Nice honkers and career path 💯",
+            "createdAt": "2026-12-09T13:00:03.030Z"
+          },
+          {
+            "name": "Canvas",
+            "text": "🔥🔥🔥",
+            "createdAt": "2026-12-09T13:57:09.922Z"
+          }
+        ]
+      }
+    },
+    {
       "weekId": "72",
       "season": "2026",
       "revealAt": "2026-12-02T12:00:00+02:00",
