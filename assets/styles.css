@@ -571,6 +571,7 @@ body {
    ============================================ */
 
 .admin-panel {
+    scroll-margin-top: 110px; /* keep the sticky header from covering the panel */
     background-color: var(--bg-secondary);
     border: 2px solid var(--accent-primary);
     border-radius: var(--radius-lg);

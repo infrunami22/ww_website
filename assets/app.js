@@ -24,7 +24,8 @@
             currentA: 'data/current-a.json',
             currentB: 'data/current-b.json',
             archive: 'data/archive.json',
-            legacyExample: 'data/legacy-import-example.txt'
+            legacyExample: 'data/legacy-import-example.txt',
+            leaderboard: 'data/leaderboard.json'
         }
     };
 
@@ -40,7 +41,8 @@
         countdownInterval: null,
         lightboxImages: [],
         lightboxIndex: 0,
-        imgurCache: {} // Cache for resolved Imgur album URLs
+        imgurCache: {}, // Cache for resolved Imgur album URLs
+        leaderboard: {} // { ownerName: [ {weekId, key} | null, x3 ] }
     };
 
     // ============================================
@@ -224,6 +226,13 @@
 
             if (!archiveRes.ok) {
                 throw new Error('Failed to load archive data');
+            }
+
+            try {
+                const lbRes = await fetch(CONFIG.dataPath.leaderboard + cacheBuster, { cache: 'no-store' });
+                state.leaderboard = lbRes.ok ? await lbRes.json() : {};
+            } catch (e) {
+                state.leaderboard = {};
             }
 
             const archiveData = await archiveRes.json();
@@ -424,6 +433,9 @@
                                 <button class="button secondary" onclick="window.wwApp.showNomineeDetails('${key}')">
                                     View Details
                                 </button>
+                                <button class="button secondary pick-button" onclick="window.wwApp.openPickMenu(event, '${week.weekId}', '${key}')">
+                                    ★ Top 3
+                                </button>
                             </div>
                         </div>
                     ` : `
@@ -463,9 +475,11 @@
                     <div class="archive-nominees">
                         <div class="archive-nominee">
                             <strong>${escapeHtml(entry.contestantA)}</strong>: ${escapeHtml(entry.nomineeA.womanName)}
+                            <button class="pick-button pick-button-small" title="Add to a top 3" onclick="event.stopPropagation(); window.wwApp.openPickMenu(event, '${entry.weekId}', 'A')">★</button>
                         </div>
                         <div class="archive-nominee">
                             <strong>${escapeHtml(entry.contestantB)}</strong>: ${escapeHtml(entry.nomineeB.womanName)}
+                            <button class="pick-button pick-button-small" title="Add to a top 3" onclick="event.stopPropagation(); window.wwApp.openPickMenu(event, '${entry.weekId}', 'B')">★</button>
                         </div>
                     </div>
                 </div>
@@ -1417,7 +1431,14 @@ Instructions:
         // Admin panel toggle
         document.getElementById('adminToggle').addEventListener('click', () => {
             const panel = document.getElementById('adminPanel');
-            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            const opening = panel.style.display === 'none';
+            panel.style.display = opening ? 'block' : 'none';
+            if (opening) {
+                // Wait for layout so the panel has its real position, then jump to it
+                requestAnimationFrame(() => {
+                    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            }
         });
 
         // Modal close buttons
@@ -1501,6 +1522,7 @@ Instructions:
 
         const loaded = await loadData();
         if (loaded) {
+            renderLeaderboards();
             renderCurrentWeek();
             renderArchive();
         }
@@ -1557,18 +1579,155 @@ Instructions:
     }
 
     // ============================================
+    // Leaderboards (top 3 per nominator)
+    // ============================================
+
+    const LB_PATH = 'data/leaderboard.json';
+    const RANK_LABELS = ['🥇', '🥈', '🥉'];
+
+    function leaderboardOwners() {
+        const week = state.currentWeek;
+        return week ? [week.contestantA, week.contestantB] : [];
+    }
+
+    function getRanking(owner) {
+        const list = (state.leaderboard && state.leaderboard[owner]) || [];
+        return [0, 1, 2].map(i => list[i] || null);
+    }
+
+    function renderLeaderboards() {
+        const container = document.getElementById('leaderboardGrid');
+        if (!container) return;
+
+        container.innerHTML = leaderboardOwners().map(owner => {
+            const slots = getRanking(owner).map((ref, i) => {
+                const nominee = ref && getNominee(ref.weekId, ref.key);
+                if (!nominee) {
+                    return `<div class="lb-slot empty"><span class="lb-rank">${RANK_LABELS[i]}</span><span class="lb-empty">Not picked yet</span></div>`;
+                }
+                const imageUrl = nominee.imageUrls && nominee.imageUrls[0]
+                    ? resolveImageUrl(nominee.imageUrls[0])
+                    : 'assets/placeholders/default.jpg';
+                return `
+                    <div class="lb-slot rank-${i + 1}">
+                        <span class="lb-rank">${RANK_LABELS[i]}</span>
+                        <img class="lb-image" src="${imageUrl}" alt="${escapeHtml(nominee.womanName)}"
+                             onerror="this.onerror=null; this.src='assets/placeholders/default.jpg';">
+                        <span class="lb-name">${escapeHtml(nominee.womanName)}</span>
+                    </div>`;
+            }).join('');
+            return `
+                <div class="lb-panel">
+                    <h3 class="lb-title">${escapeHtml(owner)}'s Top 3</h3>
+                    <div class="lb-slots">${slots}</div>
+                </div>`;
+        }).join('');
+    }
+
+    function closePickMenu() {
+        const old = document.getElementById('pickMenu');
+        if (old) old.remove();
+    }
+
+    function openPickMenu(event, weekId, key) {
+        event.stopPropagation();
+        closePickMenu();
+
+        const menu = document.createElement('div');
+        menu.id = 'pickMenu';
+        menu.className = 'pick-menu';
+        menu.addEventListener('click', e => e.stopPropagation());
+
+        menu.innerHTML = leaderboardOwners().map(owner => {
+            const ranking = getRanking(owner);
+            const current = ranking.findIndex(r => r && r.weekId === weekId && r.key === key);
+            const buttons = [0, 1, 2].map(i =>
+                `<button class="pick-rank ${current === i ? 'active' : ''}" data-owner="${escapeHtml(owner)}" data-rank="${i}">${RANK_LABELS[i]}</button>`
+            ).join('');
+            const remove = current >= 0
+                ? `<button class="pick-rank pick-remove" data-owner="${escapeHtml(owner)}" data-rank="-1" title="Remove">✕</button>`
+                : '';
+            return `<div class="pick-row"><span class="pick-owner">${escapeHtml(owner)}</span>${buttons}${remove}</div>`;
+        }).join('');
+
+        menu.addEventListener('click', e => {
+            const btn = e.target.closest('.pick-rank');
+            if (!btn) return;
+            closePickMenu();
+            setPick(btn.dataset.owner, parseInt(btn.dataset.rank, 10), weekId, key);
+        });
+
+        document.body.appendChild(menu);
+        const rect = event.currentTarget.getBoundingClientRect();
+        const left = Math.max(8, Math.min(window.innerWidth - menu.offsetWidth - 8, rect.left));
+        let top = rect.bottom + 6;
+        if (top + menu.offsetHeight > window.innerHeight - 8) top = Math.max(8, rect.top - menu.offsetHeight - 6);
+        menu.style.left = left + 'px';
+        menu.style.top = top + 'px';
+    }
+
+    // Returns a copy of `board` with the nominee placed at `rank` (or removed when rank < 0)
+    function applyPick(board, owner, rank, weekId, key) {
+        const next = { ...board };
+        const list = [0, 1, 2].map(i => (next[owner] && next[owner][i]) || null);
+        const existing = list.findIndex(r => r && r.weekId === weekId && r.key === key);
+        if (existing >= 0) list[existing] = null;
+        if (rank >= 0) list[rank] = { weekId, key };
+        next[owner] = list;
+        return next;
+    }
+
+    async function setPick(owner, rank, weekId, key) {
+        const previous = state.leaderboard;
+        state.leaderboard = applyPick(previous, owner, rank, weekId, key);
+        renderLeaderboards();
+
+        try {
+            for (let attempt = 0; attempt < 2; attempt++) {
+                let sha;
+                let remote = {};
+                try {
+                    const file = await readRepoJson(LB_PATH);
+                    sha = file.sha;
+                    remote = file.data || {};
+                } catch (error) {
+                    if (error.status !== 404) throw error; // first save: file doesn't exist yet
+                }
+                const merged = applyPick(remote, owner, rank, weekId, key);
+                try {
+                    await writeRepoJson(LB_PATH, merged, sha, `Update ${owner}'s top 3`);
+                    state.leaderboard = merged;
+                    renderLeaderboards();
+                    return;
+                } catch (error) {
+                    if (error.status !== 409 || attempt === 1) throw error;
+                }
+            }
+        } catch (error) {
+            console.error('Failed to save leaderboard:', error);
+            state.leaderboard = previous;
+            renderLeaderboards();
+            alert('Could not save the leaderboard. Please try again.');
+        }
+    }
+
+    document.addEventListener('click', closePickMenu);
+
+    // ============================================
     // Public API
     // ============================================
     
     window.wwApp = {
         showNomineeDetails,
         showArchiveDetails,
+        openPickMenu,
         submitComment,
         openLightbox,
         reload: async function() {
             console.log('Force reloading data...');
             const loaded = await loadData();
             if (loaded) {
+                renderLeaderboards();
                 renderCurrentWeek();
                 renderArchive();
                 console.log('Data reloaded successfully!');
