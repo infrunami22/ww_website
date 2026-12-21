@@ -14,7 +14,10 @@
     }
   ],
   "Canvas": [
-    null,
+    {
+      "weekId": "68",
+      "key": "B"
+    },
     {
       "weekId": "1",
       "key": "B"
