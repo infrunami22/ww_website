@@ -1,15 +1,12 @@
 {
   "Eszu": [
-    {
-      "weekId": "63",
-      "key": "A"
-    },
+    null,
     {
       "weekId": "46",
       "key": "A"
     },
     {
-      "weekId": "26",
+      "weekId": "63",
       "key": "A"
     }
   ],
